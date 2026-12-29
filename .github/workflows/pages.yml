@@ -1,0 +1,45 @@
+name: Deploy naiwa deck to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Fetch deck files
+        run: |
+          mkdir -p site/assets
+          curl -fsSL -o site/index.html "https://aka.doubaocdn.com/s/Qyqqc8e8dR"
+          curl -fsSL -o site/assets/bg_cover.png "https://aka.doubaocdn.com/s/l7k8t3rJWa"
+          curl -fsSL -o site/assets/bg_cream.png "https://aka.doubaocdn.com/s/HRSZHNqGqr"
+          curl -fsSL -o site/assets/bg_closing.png "https://aka.doubaocdn.com/s/c39SmCPGMf"
+          curl -fsSL -o site/assets/naiwa_hero_cut.png "https://aka.doubaocdn.com/s/A7qcC5Tk8r"
+          curl -fsSL -o site/assets/naiwa_sleepy_cut.png "https://aka.doubaocdn.com/s/jhVstQtQA5"
+          curl -fsSL -o site/assets/naiwa_yawn_cut.png "https://aka.doubaocdn.com/s/m6E9IQwcYC"
+          printf '' > site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
